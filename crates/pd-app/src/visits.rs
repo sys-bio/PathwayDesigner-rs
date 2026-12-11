@@ -106,7 +106,10 @@ mod tests {
 
     #[test]
     fn one_visit_is_singular() {
-        let mut v = Visits { pending: None, count: Some("1".into()) };
+        let mut v = Visits {
+            pending: None,
+            count: Some("1".into()),
+        };
         assert_eq!(v.label().as_deref(), Some("1 visit"));
         v.count = Some("2,000".into());
         assert_eq!(v.label().as_deref(), Some("2,000 visits"));
