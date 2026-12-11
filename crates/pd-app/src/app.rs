@@ -198,6 +198,8 @@ pub struct PathwayApp {
     pub(crate) marks: crate::marks::MarkState,
     /// Fetches the names of references' entries as they are wanted.
     names: crate::entry_names::NameFetcher,
+    /// The visitor counter at the right of the menu bar (SPEC-Rust §14.6).
+    visits: crate::visits::Visits,
     pub(crate) antimony: AntimonyPanel,
     /// The Events & Rules tab: the part being edited, if any.
     pub(crate) events: crate::events_tab::EventsTab,
@@ -300,6 +302,7 @@ impl PathwayApp {
             annotate: None,
             marks: crate::marks::MarkState::default(),
             names: crate::entry_names::NameFetcher::default(),
+            visits: crate::visits::Visits::start(&cc.egui_ctx),
             antimony: AntimonyPanel::default(),
             events: Default::default(),
             structure: Default::default(),
@@ -1183,6 +1186,16 @@ impl PathwayApp {
                     ui.close();
                 }
             });
+            if let Some(label) = self.visits.label() {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // A new tab, so the diagram being drawn isn't left.
+                    ui.add(
+                        egui::Hyperlink::from_label_and_url(label, crate::visits::DASHBOARD)
+                            .open_in_new_tab(true),
+                    )
+                    .on_hover_text("Visits to this page, counted by GoatCounter");
+                });
+            }
         });
     }
 

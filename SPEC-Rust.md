@@ -1744,15 +1744,26 @@ into a `C:/Program Files/Git/…` path, and the page stays on "Loading".
 
 ### 14.6 Visitor counter
 
-No visible counter. Visits to the published web app are counted by **Umami
-Cloud** (umami.is; the author's account, website id in index.html): cookie-free,
-no advertising, nothing shown on the page. index.html adds Umami's script only when
-the page is served from `sys-bio.github.io/PathwayDesigner-rs/`, so local builds
-and copies hosted elsewhere neither load it nor count. Umami counts only pages that
-load its script with this website id, so other pages on `sys-bio.github.io` are
-never counted. sw.js handles only the app's own files, so
-Umami's requests go straight to the network (and simply fail offline). The desktop
-app never contacts it.
+Visits to the published web app are counted twice, both cookie-free and with no
+advertising:
+
+- **Umami Cloud** (umami.is; the author's account, website id in index.html):
+  nothing shown on the page.
+- **GoatCounter** (hsauro-pathwaydesigner.goatcounter.com): the app shows the
+  page's count, "1,234 visits", at the right end of the menu bar, a link that
+  opens the GoatCounter dashboard in a new tab (`visits.rs`). The count is read
+  from `<site>/counter/<path>.json`, which needs the site's "allow using the
+  visitor counter" setting on. If it can't be read (that setting off, or
+  GoatCounter blocked), nothing is shown. The script, `count.v5.js`, is pinned
+  with an integrity hash; a new version of it needs a new hash.
+
+index.html adds both scripts only when the page is served from
+`sys-bio.github.io/PathwayDesigner-rs/`, and the app reads the count only there,
+so local builds and copies hosted elsewhere neither load them, count, nor show a
+count. Each service counts only pages that load its script with this site's id,
+so other pages on `sys-bio.github.io` are never counted. sw.js handles only the
+app's own files, so their requests go straight to the network (and simply fail
+offline). The desktop app never contacts either.
 
 The earlier counter, from freevisitorcounters.com at the bottom of the left panel,
 was removed on 2026-10-21: its scripts and required sponsor link put advertisements

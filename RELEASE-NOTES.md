@@ -8,6 +8,9 @@ version at https://sys-bio.github.io/PathwayDesigner-rs/ is always the latest.
 
 **New**
 
+- **Visitor counter.** The web version shows how many times it has been
+  visited at the right end of the menu bar, counted by GoatCounter (no
+  cookies, no advertising); click it to see the statistics.
 - **Genes.** A reaction's gene rule (`b3916 or b1723`: either gene's product
   catalyses it; `and` for a complex) and its genes are kept: read from Escher
   maps and from SBML's fbc package, written to SBML with fbc, and kept in
