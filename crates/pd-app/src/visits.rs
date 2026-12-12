@@ -2,8 +2,9 @@
 //!
 //! GoatCounter (hsauro-pathwaydesigner.goatcounter.com) counts visits to the
 //! published web app: index.html loads its script there only. Here the app
-//! reads that page's count and shows it as "1,234 visits", a link to the
-//! dashboard. Nothing is shown on the desktop, in local builds, in copies
+//! reads the site's total and shows it as "1,234 visits", a link to the
+//! dashboard. The site counts nothing else, so its total is the app's visits;
+//! GoatCounter's per-page count lags well behind the total. Nothing is shown on the desktop, in local builds, in copies
 //! hosted elsewhere, or when the count can't be read (GoatCounter blocked, or
 //! the site's "allow using the visitor counter" setting off).
 
@@ -24,9 +25,8 @@ impl Visits {
     /// Starts reading the count, on the published web app only.
     pub fn start(ctx: &egui::Context) -> Self {
         let mut visits = Self::default();
-        if let Some(path) = published_path() {
-            let url = format!("{DASHBOARD}/counter/{}.json", encode(&path));
-            visits.pending = Some(fetch(ctx, url));
+        if is_published() {
+            visits.pending = Some(fetch(ctx, format!("{DASHBOARD}/counter/TOTAL.json")));
         }
         visits
     }
@@ -58,32 +58,20 @@ fn parse(text: &str) -> Option<String> {
     }
 }
 
-/// The page's path, when it is the published app; the same test as
-/// index.html's.
+/// Whether this is the published app; the same test as index.html's.
 #[cfg(target_arch = "wasm32")]
-fn published_path() -> Option<String> {
-    let location = web_sys::window()?.location();
-    let host = location.hostname().ok()?;
-    let path = location.pathname().ok()?;
-    (host == "sys-bio.github.io" && path.starts_with("/PathwayDesigner-rs/")).then_some(path)
+fn is_published() -> bool {
+    let Some(location) = web_sys::window().map(|w| w.location()) else {
+        return false;
+    };
+    let host = location.hostname().unwrap_or_default();
+    let path = location.pathname().unwrap_or_default();
+    host == "sys-bio.github.io" && path.starts_with("/PathwayDesigner-rs/")
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn published_path() -> Option<String> {
-    None
-}
-
-/// `path` percent-encoded as one URL component, as GoatCounter wants it.
-fn encode(path: &str) -> String {
-    let mut out = String::new();
-    for b in path.bytes() {
-        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
+fn is_published() -> bool {
+    false
 }
 
 #[cfg(test)]
@@ -96,12 +84,6 @@ mod tests {
         assert_eq!(parse(r#"{"count": 7}"#).as_deref(), Some("7"));
         assert_eq!(parse(r#"{"count": ""}"#), None);
         assert_eq!(parse("<html>Error 403</html>"), None);
-    }
-
-    #[test]
-    fn encodes_the_path() {
-        assert_eq!(encode("/PathwayDesigner-rs/"), "%2FPathwayDesigner-rs%2F");
-        assert_eq!(encode("/a b/index.html"), "%2Fa%20b%2Findex.html");
     }
 
     #[test]

@@ -1750,10 +1750,12 @@ advertising:
 - **Umami Cloud** (umami.is; the author's account, website id in index.html):
   nothing shown on the page.
 - **GoatCounter** (hsauro-pathwaydesigner.goatcounter.com): the app shows the
-  page's count, "1,234 visits", at the right end of the menu bar, a link that
-  opens the GoatCounter dashboard in a new tab (`visits.rs`). The count is read
-  from `<site>/counter/<path>.json`, which needs the site's "allow using the
-  visitor counter" setting on. If it can't be read (that setting off, or
+  site's total, "1,234 visits", at the right end of the menu bar, a link that
+  opens the GoatCounter dashboard in a new tab (`visits.rs`). The site counts
+  only this app. The total is read from `<site>/counter/TOTAL.json`, which needs
+  the site's "allow using the visitor counter" setting on; the per-page count
+  (`/counter/<path>.json`) lags well behind it, and showed 0 after the first
+  visit was on the dashboard. If it can't be read (that setting off, or
   GoatCounter blocked), nothing is shown. The script, `count.v5.js`, is pinned
   with an integrity hash; a new version of it needs a new hash.
 
